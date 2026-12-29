@@ -1,0 +1,315 @@
+/* The gutter centers the content, while bands of colour reach the edges. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f6f2, #101714);
+  --surface: light-dark(#ffffff, #1a2420);
+  --text: light-dark(#17251f, #e4ece6);
+  --muted: light-dark(#53635b, #a3b3aa);
+  --border: light-dark(#d5dfd8, #33423b);
+  --control: light-dark(#75877d, #74877d);
+  --accent: light-dark(#1d6249, #8ad0b0);
+  --on-accent: light-dark(#ffffff, #10211a);
+  --band: light-dark(#1c4a3a, #17362b);
+  --on-band: #f1f7f3;
+  --band-control: #9dbdaf;
+  --band-field: light-dark(#133829, #0f261d);
+  --band-muted: #b5cfc3;
+  --scribble: light-dark(rgb(88 160 125 / 0.32), rgb(88 160 125 / 0.2));
+  --pop: #f4c550;
+  --on-pop: #1b2a22;
+  --shadow: 0 1px 2px rgb(16 40 30 / 0.08), 0 6px 20px rgb(16 40 30 / 0.07);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --radius: 0.5rem;
+  --radius-large: 1rem;
+  --gutter: max(var(--space-4), (100vw - 68rem) / 2);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+  overflow-wrap: break-word;
+}
+main { flex-grow: 1; padding: 0 var(--gutter); }
+
+/* One layer of drawings covers the whole window, so the pattern has no seams.
+   It lies above the bands (-2) and below everything else. */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--scribble);
+  mask: url(scribbles.svg) 50% 0 / 25rem;
+  content: "";
+  pointer-events: none;
+}
+
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+h1 { margin: 0 0 var(--space-3); font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.08; }
+h2 { margin: 0 0 var(--space-4); font-size: 1.5rem; letter-spacing: -0.01em; }
+h3 { margin: var(--space-6) 0 var(--space-2); color: var(--accent); font-size: 1.0625rem; }
+small { font-size: 0.7em; font-weight: normal; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.badge {
+  display: inline-block;
+  margin: 0;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--pop);
+  color: var(--on-pop);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Frame */
+header.site, .band { position: relative; color: var(--on-band); }
+:is(header.site, .band)::before { position: absolute; inset: 0; z-index: -2; background: var(--band); content: ""; }
+:is(header.site, .band) :focus-visible { outline-color: var(--pop); }
+header.site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--gutter);
+}
+.prefs { display: flex; gap: var(--space-2); margin-left: auto; }
+.prefs :is(button, .button) { min-width: 2.75rem; border-color: var(--band-control); border-radius: 2rem; background: var(--band); }
+.prefs .button { padding-inline: var(--space-4); }
+.home { color: inherit; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; }
+.band { margin: 0 calc(-1 * var(--gutter)) var(--space-8); padding: 0 var(--gutter) var(--space-6); }
+footer.site {
+  margin-top: var(--space-12);
+  padding: var(--space-4) var(--gutter);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* Controls */
+button, .button, input[type="number"], input[type="search"] {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+button { cursor: pointer; }
+.button { color: inherit; text-decoration: none; }
+::placeholder { color: var(--muted); opacity: 1; }
+:is(button, .button):hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.prefs :is(button, .button):hover { border-color: var(--pop); background: var(--band); }
+button.primary { padding-inline: var(--space-6); border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.primary:hover { background: color-mix(in srgb, var(--accent) 85%, var(--text)); }
+input[type="number"] { width: 5rem; text-align: center; }
+input[type="checkbox"] { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+
+/* Start page */
+/* On phones the search gets its own row. */
+#search { flex: 1 0 100%; order: 1; }
+#query { width: 100%; padding-inline: var(--space-4); border-color: var(--band-control); border-radius: 2rem; background: var(--band-field); color: var(--on-band); }
+#query::placeholder { color: var(--band-muted); }
+#filter fieldset { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.chip {
+  position: relative;
+  display: inline-flex;
+  flex-grow: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--band-control);
+  border-radius: 2rem;
+  background: var(--band);
+  cursor: pointer;
+}
+.chip:hover { border-color: var(--pop); }
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.chip:has(:checked) { border-color: var(--pop); background: var(--pop); color: var(--on-pop); }
+/* The tick sits in the padding, so the tags keep their size. */
+.chip:has(:checked)::before { position: absolute; left: 0.3rem; content: "✓"; font-size: 0.8125rem; font-weight: 700; }
+.chip:has(:focus-visible) { outline: 3px solid var(--pop); outline-offset: 2px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cards li {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: var(--space-4);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.cards li:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.cards li > :not(img, .tile) { margin-inline: var(--space-4); }
+.cards h2 { margin-block: var(--space-4) var(--space-2); font-size: 1.1875rem; }
+.cards h2 a { color: inherit; outline: none; text-decoration: none; }
+.cards h2 a::after { position: absolute; inset: 0; content: ""; }
+.cards li:hover h2 a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+.cards li:hover { box-shadow: 0 2px 4px rgb(16 40 30 / 0.1), 0 14px 32px rgb(16 40 30 / 0.2); }
+@media (prefers-reduced-motion: no-preference) {
+  .cards li { transition: translate 0.15s, box-shadow 0.15s; }
+  .cards li:hover { translate: 0 -0.3rem; }
+}
+.cards p { margin-block: 0; font-size: 0.9375rem; }
+.cards img, .tile { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+
+#empty { width: fit-content; margin: 0 auto; padding: var(--space-6) var(--space-8); border-radius: var(--radius-large); background: var(--surface); box-shadow: var(--shadow); text-align: center; }
+#empty strong { display: block; font-size: 1.1875rem; }
+
+/* Stands in for a photo. The last rule that matches picks the picture. */
+.tile {
+  --tint: light-dark(#f6d9c6, #4a2f22);
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, var(--surface) 38%, transparent 38.5%) var(--tint);
+  font-size: 5rem;
+  line-height: 1;
+}
+.tile::before { content: "🍲"; }
+[data-tags*="|small meal|"] .tile { --tint: light-dark(#d3e8c8, #2c4527); }
+[data-tags*="|small meal|"] .tile::before { content: "🥗"; }
+[data-tags*="|dessert|"] .tile { --tint: light-dark(#f5d3dd, #4b2733); }
+[data-tags*="|dessert|"] .tile::before { content: "🍰"; }
+[data-tags*="|bread|"] .tile { --tint: light-dark(#f4e0ae, #463818); }
+[data-tags*="|bread|"] .tile::before { content: "🍞"; }
+[data-tags*="|chicken|"] .tile::before { content: "🍗"; }
+[data-tags*="|fish|"] .tile::before { content: "🐟"; }
+
+/* Recipe */
+.recipe-head { display: grid; gap: var(--space-6); align-items: center; margin-top: var(--space-6); }
+.lead { max-width: 42rem; margin: 0 0 var(--space-6); color: var(--muted); font-size: 1.1875rem; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0 0 var(--space-6); padding: 0; list-style: none; }
+.tags a { display: block; padding: var(--space-1) var(--space-3); border-radius: 2rem; background: color-mix(in srgb, var(--accent) 12%, var(--surface)); font-size: 0.9375rem; text-decoration: none; }
+.tags a:hover { text-decoration: underline; }
+.facts { max-width: 42rem; margin: 0; border-top: 1px solid var(--border); }
+.facts div { display: flex; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--border); }
+.facts dt { flex: 0 0 4rem; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.photo { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius); object-fit: cover; }
+.recipe-head .tile { border-radius: var(--radius); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-top: var(--space-6); }
+.scaler { display: flex; align-items: center; gap: var(--space-2); }
+.scaler label { text-transform: capitalize; }
+.scaler button { width: 2.75rem; }
+#status { flex-basis: 100%; margin: 0; color: var(--muted); }
+#status:empty { display: none; }
+.columns { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+/* German has long words. Without this, they widen the page on phones. */
+:is(.columns, .after) > * { min-width: 0; hyphens: auto; }
+.recipe-head, .toolbar, .ingredients, .steps, .nutrition, .extras section, article > section {
+  padding: var(--space-6);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.toolbar { padding-block: var(--space-3); }
+/* Amounts in a text. Those in the first column may break. */
+[data-amount]:not(.amount) { white-space: nowrap; }
+.ingredients ul, .steps ol { margin: 0; padding: 0; list-style: none; }
+.ingredients li { border-bottom: 1px solid var(--border); }
+.ingredients li:last-child { border-bottom: 0; }
+.ingredients label { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; }
+.amount { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 700; }
+.steps li { position: relative; display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--space-4); padding-bottom: var(--space-6); counter-increment: list-item; }
+.steps ol:last-child li:last-child { padding-bottom: 0; }
+.steps li::before {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  content: counter(list-item);
+  font-weight: 700;
+}
+.steps li:not(:last-child)::after {
+  position: absolute;
+  top: 2.75rem;
+  bottom: var(--space-2);
+  left: calc(1.125rem - 1px);
+  width: 2px;
+  background: var(--border);
+  content: "";
+}
+.steps strong { font-size: 1.1875rem; line-height: 2.25rem; }
+.icons { margin-left: var(--space-1); }
+.ingredients input, .steps input { display: none; }
+.after { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+.nutrition { overflow-x: auto; }
+.extras { display: grid; gap: var(--space-6); align-content: start; }
+.extras ul { margin: 0; padding: 0; list-style: none; }
+.extras li + li { margin-top: var(--space-3); }
+article > section { margin-top: var(--space-6); }
+article > section ul { margin: 0; padding-left: var(--space-4); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: var(--space-2) var(--space-1); border-bottom: 1px solid var(--border); text-align: right; vertical-align: bottom; }
+th[scope="row"] { padding-left: 0; font-weight: 600; text-align: left; }
+th.sub[scope="row"] { padding-left: var(--space-4); font-weight: normal; }
+.nutrition p { margin-bottom: 0; font-size: 0.9375rem; }
+
+@media (max-width: 30rem) {
+  .recipe-head, .toolbar, .ingredients, .steps, .nutrition, .extras section, article > section { padding: var(--space-4); }
+  .recipe-head .tile { aspect-ratio: 2 / 1; font-size: 3rem; }
+  .ingredients label { grid-template-columns: 6.75rem minmax(0, 1fr); }
+  table { font-size: 0.875rem; }
+  button.primary { flex-grow: 1; }
+  /* One row leaves more room for the recipe. */
+  .cooking .scaler label { position: absolute; clip-path: inset(50%); }
+  .cooking .toolbar button.primary { padding-inline: var(--space-2); }
+}
+@media (min-width: 48rem) {
+  #search { flex: 1; order: 0; }
+  /* Rows of tags fill the width, but one or two left over stay small. */
+  .chip { max-width: 12rem; }
+  .recipe-head { grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+  .columns { grid-template-columns: 2fr 3fr; }
+  /* The ingredients stay in view next to the steps. */
+  .ingredients { position: sticky; top: var(--space-4); align-self: start; max-height: calc(100vh - 2 * var(--space-4)); overflow-y: auto; }
+}
+@media (min-width: 60rem) {
+  .after { grid-template-columns: 1fr 1fr; align-items: start; }
+  .after > :only-child { grid-column: 1 / -1; }
+}
+
+/* Cooking mode */
+.cooking { font-size: 1.375rem; }
+.cooking::before { display: none; }
+.cooking :is(header.site, footer.site, .badge, .lead, .tags, .facts, .photo, .tile, .after, article > section) { display: none; }
+.cooking .recipe-head { display: block; margin: 0; padding: var(--space-4) 0 0; background: none; box-shadow: none; }
+.cooking h1 { font-size: 1.75rem; }
+.cooking .toolbar { position: sticky; top: 0; z-index: 1; gap: var(--space-2); margin: 0; padding: var(--space-3) 0; border-bottom: 1px solid var(--border); border-radius: 0; background: var(--bg); box-shadow: none; }
+.cooking .ingredients { position: static; max-height: none; }
+.cooking :is(.toolbar button, #portions, #status) { font-size: 1rem; }
+.cooking :is(.ingredients, .steps) input { display: block; width: 1.75rem; height: 1.75rem; }
+.cooking .ingredients label { grid-template-columns: 1.75rem auto 1fr; align-items: center; padding: var(--space-3) 0; }
+.cooking .steps label { display: grid; grid-template-columns: 1fr 1.75rem; gap: var(--space-3); }
+.cooking .steps input { order: 1; }
+.cooking label { cursor: pointer; }
+.cooking li:has(:checked) { opacity: 0.55; }
+.cooking .ingredients li:has(:checked) { text-decoration: line-through; }
